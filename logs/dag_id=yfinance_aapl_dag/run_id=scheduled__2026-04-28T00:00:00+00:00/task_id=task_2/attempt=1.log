@@ -1,0 +1,47 @@
+[2026-05-18T21:04:53.234+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-18T21:04:53.259+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 scheduled__2026-04-28T00:00:00+00:00 [queued]>
+[2026-05-18T21:04:53.266+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 scheduled__2026-04-28T00:00:00+00:00 [queued]>
+[2026-05-18T21:04:53.267+0000] {taskinstance.py:2306} INFO - Starting attempt 1 of 1
+[2026-05-18T21:04:53.277+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): task_2> on 2026-04-28 00:00:00+00:00
+[2026-05-18T21:04:53.289+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=342) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-18T21:04:53.290+0000] {standard_task_runner.py:64} INFO - Started process 344 to run task
+[2026-05-18T21:04:53.291+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'yfinance_aapl_dag', 'task_2', 'scheduled__2026-04-28T00:00:00+00:00', '--job-id', '129', '--raw', '--subdir', 'DAGS_FOLDER/yf-load/dag_original.py', '--cfg-path', '/tmp/tmp28m_wt7h']
+[2026-05-18T21:04:53.295+0000] {standard_task_runner.py:91} INFO - Job 129: Subtask task_2
+[2026-05-18T21:04:53.340+0000] {task_command.py:426} INFO - Running <TaskInstance: yfinance_aapl_dag.task_2 scheduled__2026-04-28T00:00:00+00:00 [running]> on host b0f30a67fb01
+[2026-05-18T21:04:53.418+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='yfinance_aapl_dag' AIRFLOW_CTX_TASK_ID='task_2' AIRFLOW_CTX_EXECUTION_DATE='2026-04-28T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-04-28T00:00:00+00:00'
+[2026-05-18T21:04:53.419+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-18T21:04:53.428+0000] {logging_mixin.py:188} INFO - Currently uploading date 2026-04-28
+[2026-05-18T21:04:53.435+0000] {base.py:84} INFO - Using connection ID 'pg_conn' for task execution.
+[2026-05-18T21:04:53.435+0000] {sql.py:254} WARNING - This setter is for backward compatibility and should not be used.
+Since the introduction of connection property, the providers listed below breaks due to assigning value to self.connection in their __init__ method.
+* apache-***-providers-mysql<5.7.1
+* apache-***-providers-elasticsearch<5.5.1
+* apache-***-providers-postgres<5.13.0
+[2026-05-18T21:04:53.440+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/providers/common/sql/hooks/sql.py:462 UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+[2026-05-18T21:04:53.450+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-18T21:04:53.450+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/yf-load/dag_original.py", line 60, in pg_to_ch
+    ch_hook = ClickhouseHook(clickhouse_conn_id="ch_conn")
+              ^^^^^^^^^^^^^^
+NameError: name 'ClickhouseHook' is not defined. Did you mean: 'ClickHouseHook'?
+[2026-05-18T21:04:53.462+0000] {taskinstance.py:1206} INFO - Marking task as FAILED. dag_id=yfinance_aapl_dag, task_id=task_2, run_id=scheduled__2026-04-28T00:00:00+00:00, execution_date=20260428T000000, start_date=20260518T210453, end_date=20260518T210453
+[2026-05-18T21:04:53.474+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 129 for task task_2 (name 'ClickhouseHook' is not defined; 344)
+[2026-05-18T21:04:53.503+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 1
+[2026-05-18T21:04:53.531+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-18T21:04:53.533+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

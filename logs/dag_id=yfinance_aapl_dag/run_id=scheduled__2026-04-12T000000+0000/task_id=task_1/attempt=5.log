@@ -1,0 +1,45 @@
+[2026-05-18T10:39:08.383+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-18T10:39:08.404+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-04-12T00:00:00+00:00 [queued]>
+[2026-05-18T10:39:08.409+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-04-12T00:00:00+00:00 [queued]>
+[2026-05-18T10:39:08.409+0000] {taskinstance.py:2306} INFO - Starting attempt 5 of 5
+[2026-05-18T10:39:08.419+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): task_1> on 2026-04-12 00:00:00+00:00
+[2026-05-18T10:39:08.428+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=666) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-18T10:39:08.430+0000] {standard_task_runner.py:64} INFO - Started process 668 to run task
+[2026-05-18T10:39:08.429+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'yfinance_aapl_dag', 'task_1', 'scheduled__2026-04-12T00:00:00+00:00', '--job-id', '57', '--raw', '--subdir', 'DAGS_FOLDER/yf-load/dag.py', '--cfg-path', '/tmp/tmp7g7lclfq']
+[2026-05-18T10:39:08.431+0000] {standard_task_runner.py:91} INFO - Job 57: Subtask task_1
+[2026-05-18T10:39:08.473+0000] {task_command.py:426} INFO - Running <TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-04-12T00:00:00+00:00 [running]> on host 9e4dfddac547
+[2026-05-18T10:39:08.538+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='yfinance_aapl_dag' AIRFLOW_CTX_TASK_ID='task_1' AIRFLOW_CTX_EXECUTION_DATE='2026-04-12T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='5' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-04-12T00:00:00+00:00'
+[2026-05-18T10:39:08.539+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-18T10:39:08.549+0000] {logging_mixin.py:188} WARNING - /opt/***/dags/yf-load/dag.py:17 FutureWarning: YF.download() has changed argument auto_adjust default to True
+[2026-05-18T10:39:08.555+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/yfinance/scrapers/history.py:204 Pandas4Warning: Timestamp.utcnow is deprecated and will be removed in a future version. Use Timestamp.now('UTC') instead.
+[2026-05-18T10:39:09.096+0000] {logging_mixin.py:188} WARNING - [*********************100%***********************]  1 of 1 completed
+[2026-05-18T10:39:09.096+0000] {multi.py:185} ERROR - 
+1 Failed download:
+[2026-05-18T10:39:09.097+0000] {multi.py:198} ERROR - ['AAPL']: YFPricesMissingError('possibly delisted; no price data found  (1d 2026-04-12 00:00:00+00:00 -> 2026-04-13 00:00:00+00:00)')
+[2026-05-18T10:39:09.107+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-18T10:39:09.108+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/yf-load/dag.py", line 19, in fetch_api_data
+    if not data.empty():
+           ^^^^^^^^^^^^
+TypeError: 'bool' object is not callable
+[2026-05-18T10:39:09.119+0000] {taskinstance.py:1206} INFO - Marking task as FAILED. dag_id=yfinance_aapl_dag, task_id=task_1, run_id=scheduled__2026-04-12T00:00:00+00:00, execution_date=20260412T000000, start_date=20260518T103908, end_date=20260518T103909
+[2026-05-18T10:39:09.127+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 57 for task task_1 ('bool' object is not callable; 668)
+[2026-05-18T10:39:09.165+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 1
+[2026-05-18T10:39:09.177+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-18T10:39:09.179+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

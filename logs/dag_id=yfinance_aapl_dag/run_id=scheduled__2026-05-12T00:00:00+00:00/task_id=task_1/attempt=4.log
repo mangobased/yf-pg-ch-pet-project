@@ -1,0 +1,73 @@
+[2026-05-18T17:54:29.993+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-18T17:54:30.017+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-05-12T00:00:00+00:00 [queued]>
+[2026-05-18T17:54:30.023+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-05-12T00:00:00+00:00 [queued]>
+[2026-05-18T17:54:30.023+0000] {taskinstance.py:2306} INFO - Starting attempt 4 of 4
+[2026-05-18T17:54:30.032+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): task_1> on 2026-05-12 00:00:00+00:00
+[2026-05-18T17:54:30.043+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=6027) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-18T17:54:30.043+0000] {standard_task_runner.py:64} INFO - Started process 6029 to run task
+[2026-05-18T17:54:30.045+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'yfinance_aapl_dag', 'task_1', 'scheduled__2026-05-12T00:00:00+00:00', '--job-id', '59', '--raw', '--subdir', 'DAGS_FOLDER/yf-load/dag_original.py', '--cfg-path', '/tmp/tmppjewaixx']
+[2026-05-18T17:54:30.049+0000] {standard_task_runner.py:91} INFO - Job 59: Subtask task_1
+[2026-05-18T17:54:30.111+0000] {task_command.py:426} INFO - Running <TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-05-12T00:00:00+00:00 [running]> on host 77a0be3200fe
+[2026-05-18T17:54:30.195+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='yfinance_aapl_dag' AIRFLOW_CTX_TASK_ID='task_1' AIRFLOW_CTX_EXECUTION_DATE='2026-05-12T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='4' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-05-12T00:00:00+00:00'
+[2026-05-18T17:54:30.196+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-18T17:54:30.205+0000] {logging_mixin.py:188} WARNING - /opt/***/dags/yf-load/dag_original.py:14 FutureWarning: YF.download() has changed argument auto_adjust default to True
+[2026-05-18T17:54:30.218+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/yfinance/scrapers/history.py:204 Pandas4Warning: Timestamp.utcnow is deprecated and will be removed in a future version. Use Timestamp.now('UTC') instead.
+[2026-05-18T17:54:31.049+0000] {logging_mixin.py:188} WARNING - [*********************100%***********************]  1 of 1 completed
+[2026-05-18T17:54:31.080+0000] {logging_mixin.py:188} INFO - Price            Close        High         Low        Open    Volume
+Ticker            AAPL        AAPL        AAPL        AAPL      AAPL
+Date                                                                
+2026-05-12  294.799988  295.269989  292.559998  292.559998  45748100
+[2026-05-18T17:54:31.095+0000] {logging_mixin.py:188} INFO - <class 'pandas.DataFrame'>
+DatetimeIndex: 1 entries, 2026-05-12 to 2026-05-12
+Data columns (total 5 columns):
+ #   Column          Non-Null Count  Dtype  
+---  ------          --------------  -----  
+ 0   (Close, AAPL)   1 non-null      float64
+ 1   (High, AAPL)    1 non-null      float64
+ 2   (Low, AAPL)     1 non-null      float64
+ 3   (Open, AAPL)    1 non-null      float64
+ 4   (Volume, AAPL)  1 non-null      int64  
+dtypes: float64(4), int64(1)
+memory usage: 48.0 bytes
+[2026-05-18T17:54:31.095+0000] {logging_mixin.py:188} INFO - None
+[2026-05-18T17:54:31.110+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-18T17:54:31.125+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/yf-load/dag_original.py", line 22, in fetch_api_data
+    hook = PostgresHook(conn_id="pg_conn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/postgres/hooks/postgres.py", line 90, in __init__
+    self.connection: Connection | None = kwargs.pop("connection", None)
+    ^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/common/sql/hooks/sql.py", line 253, in connection
+    if value != self.connection:
+                ^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/common/sql/hooks/sql.py", line 248, in connection
+    self._connection = self.get_connection(self.get_conn_id())
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/hooks/base.py", line 83, in get_connection
+    conn = Connection.get_connection_from_secrets(conn_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/connection.py", line 519, in get_connection_from_secrets
+    raise AirflowNotFoundException(f"The conn_id `{conn_id}` isn't defined")
+airflow.exceptions.AirflowNotFoundException: The conn_id `postgres_default` isn't defined
+[2026-05-18T17:54:31.136+0000] {taskinstance.py:1206} INFO - Marking task as FAILED. dag_id=yfinance_aapl_dag, task_id=task_1, run_id=scheduled__2026-05-12T00:00:00+00:00, execution_date=20260512T000000, start_date=20260518T175430, end_date=20260518T175431
+[2026-05-18T17:54:31.149+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 59 for task task_1 (The conn_id `postgres_default` isn't defined; 6029)
+[2026-05-18T17:54:31.180+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 1
+[2026-05-18T17:54:31.205+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-18T17:54:31.207+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

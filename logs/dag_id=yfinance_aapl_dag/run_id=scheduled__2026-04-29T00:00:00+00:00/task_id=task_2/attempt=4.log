@@ -1,0 +1,28 @@
+[2026-05-18T21:10:40.197+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-18T21:10:40.225+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 scheduled__2026-04-29T00:00:00+00:00 [queued]>
+[2026-05-18T21:10:40.232+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 scheduled__2026-04-29T00:00:00+00:00 [queued]>
+[2026-05-18T21:10:40.232+0000] {taskinstance.py:2306} INFO - Starting attempt 4 of 4
+[2026-05-18T21:10:40.243+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): task_2> on 2026-04-29 00:00:00+00:00
+[2026-05-18T21:10:40.254+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=506) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-18T21:10:40.255+0000] {standard_task_runner.py:64} INFO - Started process 508 to run task
+[2026-05-18T21:10:40.255+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'yfinance_aapl_dag', 'task_2', 'scheduled__2026-04-29T00:00:00+00:00', '--job-id', '135', '--raw', '--subdir', 'DAGS_FOLDER/yf-load/dag_original.py', '--cfg-path', '/tmp/tmplxdu_p8v']
+[2026-05-18T21:10:40.258+0000] {standard_task_runner.py:91} INFO - Job 135: Subtask task_2
+[2026-05-18T21:10:40.323+0000] {task_command.py:426} INFO - Running <TaskInstance: yfinance_aapl_dag.task_2 scheduled__2026-04-29T00:00:00+00:00 [running]> on host b0f30a67fb01
+[2026-05-18T21:10:40.401+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='yfinance_aapl_dag' AIRFLOW_CTX_TASK_ID='task_2' AIRFLOW_CTX_EXECUTION_DATE='2026-04-29T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='4' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-04-29T00:00:00+00:00'
+[2026-05-18T21:10:40.403+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-18T21:10:40.411+0000] {logging_mixin.py:188} INFO - Currently uploading date 2026-04-29
+[2026-05-18T21:10:40.418+0000] {base.py:84} INFO - Using connection ID 'pg_conn' for task execution.
+[2026-05-18T21:10:40.418+0000] {sql.py:254} WARNING - This setter is for backward compatibility and should not be used.
+Since the introduction of connection property, the providers listed below breaks due to assigning value to self.connection in their __init__ method.
+* apache-***-providers-mysql<5.7.1
+* apache-***-providers-elasticsearch<5.5.1
+* apache-***-providers-postgres<5.13.0
+[2026-05-18T21:10:40.425+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/providers/common/sql/hooks/sql.py:462 UserWarning: pandas only supports SQLAlchemy connectable (engine/connection) or database string URI or sqlite3 DBAPI2 connection. Other DBAPI2 objects are not tested. Please consider using SQLAlchemy.
+[2026-05-18T21:10:40.437+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-18T21:10:40.438+0000] {clickhouse.py:79} INFO - INSERT INTO pet_project.yfdata_ch VALUES with [(datetime.date(2026, 4, 29), 'AAPL', 267.3037117460274, 270.7905199823619, 266.7942019267937, 269.92132568359375, 30047900), (datetime.date(2026, 4, 29), 'AAPL', 267.3037117460274, 270.7905199823619, 266.7942019267937, 269.92132568359375, 30047900)]
+[2026-05-18T21:10:40.503+0000] {python.py:237} INFO - Done. Returned value was: None
+[2026-05-18T21:10:40.504+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-18T21:10:40.516+0000] {taskinstance.py:1206} INFO - Marking task as SUCCESS. dag_id=yfinance_aapl_dag, task_id=task_2, run_id=scheduled__2026-04-29T00:00:00+00:00, execution_date=20260429T000000, start_date=20260518T211040, end_date=20260518T211040
+[2026-05-18T21:10:40.588+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 0
+[2026-05-18T21:10:40.616+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-18T21:10:40.619+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

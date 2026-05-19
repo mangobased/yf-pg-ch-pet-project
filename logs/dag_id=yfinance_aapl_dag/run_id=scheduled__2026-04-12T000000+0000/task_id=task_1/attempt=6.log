@@ -1,0 +1,24 @@
+[2026-05-18T10:39:19.470+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-18T10:39:19.491+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-04-12T00:00:00+00:00 [queued]>
+[2026-05-18T10:39:19.495+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-04-12T00:00:00+00:00 [queued]>
+[2026-05-18T10:39:19.496+0000] {taskinstance.py:2306} INFO - Starting attempt 6 of 6
+[2026-05-18T10:39:19.506+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): task_1> on 2026-04-12 00:00:00+00:00
+[2026-05-18T10:39:19.515+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=682) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-18T10:39:19.514+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'yfinance_aapl_dag', 'task_1', 'scheduled__2026-04-12T00:00:00+00:00', '--job-id', '58', '--raw', '--subdir', 'DAGS_FOLDER/yf-load/dag.py', '--cfg-path', '/tmp/tmp5xawggph']
+[2026-05-18T10:39:19.516+0000] {standard_task_runner.py:64} INFO - Started process 684 to run task
+[2026-05-18T10:39:19.516+0000] {standard_task_runner.py:91} INFO - Job 58: Subtask task_1
+[2026-05-18T10:39:19.561+0000] {task_command.py:426} INFO - Running <TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-04-12T00:00:00+00:00 [running]> on host 9e4dfddac547
+[2026-05-18T10:39:19.626+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='yfinance_aapl_dag' AIRFLOW_CTX_TASK_ID='task_1' AIRFLOW_CTX_EXECUTION_DATE='2026-04-12T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='6' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-04-12T00:00:00+00:00'
+[2026-05-18T10:39:19.627+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-18T10:39:19.638+0000] {logging_mixin.py:188} WARNING - /opt/***/dags/yf-load/dag.py:17 FutureWarning: YF.download() has changed argument auto_adjust default to True
+[2026-05-18T10:39:19.644+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/yfinance/scrapers/history.py:204 Pandas4Warning: Timestamp.utcnow is deprecated and will be removed in a future version. Use Timestamp.now('UTC') instead.
+[2026-05-18T10:39:20.298+0000] {logging_mixin.py:188} WARNING - [*********************100%***********************]  1 of 1 completed
+[2026-05-18T10:39:20.298+0000] {multi.py:185} ERROR - 
+1 Failed download:
+[2026-05-18T10:39:20.299+0000] {multi.py:198} ERROR - ['AAPL']: YFPricesMissingError('possibly delisted; no price data found  (1d 2026-04-12 00:00:00+00:00 -> 2026-04-13 00:00:00+00:00)')
+[2026-05-18T10:39:20.310+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-18T10:39:20.310+0000] {taskinstance.py:2506} INFO - No data from source
+[2026-05-18T10:39:20.320+0000] {taskinstance.py:1206} INFO - Marking task as SKIPPED. dag_id=yfinance_aapl_dag, task_id=task_1, run_id=scheduled__2026-04-12T00:00:00+00:00, execution_date=20260412T000000, start_date=20260518T103919, end_date=20260518T103920
+[2026-05-18T10:39:20.372+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 0
+[2026-05-18T10:39:20.384+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-18T10:39:20.387+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

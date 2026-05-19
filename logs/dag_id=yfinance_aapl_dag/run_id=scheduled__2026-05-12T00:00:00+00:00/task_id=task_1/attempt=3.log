@@ -1,0 +1,38 @@
+[2026-05-18T16:12:55.691+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-18T16:12:55.718+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-05-12T00:00:00+00:00 [queued]>
+[2026-05-18T16:12:55.724+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-05-12T00:00:00+00:00 [queued]>
+[2026-05-18T16:12:55.725+0000] {taskinstance.py:2306} INFO - Starting attempt 3 of 3
+[2026-05-18T16:12:55.735+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): task_1> on 2026-05-12 00:00:00+00:00
+[2026-05-18T16:12:55.745+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=2623) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-18T16:12:55.746+0000] {standard_task_runner.py:64} INFO - Started process 2625 to run task
+[2026-05-18T16:12:55.746+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'yfinance_aapl_dag', 'task_1', 'scheduled__2026-05-12T00:00:00+00:00', '--job-id', '58', '--raw', '--subdir', 'DAGS_FOLDER/yf-load/dag_original.py', '--cfg-path', '/tmp/tmpb6aiet3s']
+[2026-05-18T16:12:55.749+0000] {standard_task_runner.py:91} INFO - Job 58: Subtask task_1
+[2026-05-18T16:12:55.806+0000] {task_command.py:426} INFO - Running <TaskInstance: yfinance_aapl_dag.task_1 scheduled__2026-05-12T00:00:00+00:00 [running]> on host 77a0be3200fe
+[2026-05-18T16:12:55.876+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='yfinance_aapl_dag' AIRFLOW_CTX_TASK_ID='task_1' AIRFLOW_CTX_EXECUTION_DATE='2026-05-12T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='3' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-05-12T00:00:00+00:00'
+[2026-05-18T16:12:55.877+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-18T16:12:55.889+0000] {logging_mixin.py:188} WARNING - /opt/***/dags/yf-load/dag_original.py:13 FutureWarning: YF.download() has changed argument auto_adjust default to True
+[2026-05-18T16:12:55.900+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/yfinance/scrapers/history.py:204 Pandas4Warning: Timestamp.utcnow is deprecated and will be removed in a future version. Use Timestamp.now('UTC') instead.
+[2026-05-18T16:12:56.741+0000] {logging_mixin.py:188} WARNING - [*********************100%***********************]  1 of 1 completed
+[2026-05-18T16:12:56.773+0000] {logging_mixin.py:188} INFO - Price            Close        High         Low        Open    Volume
+Ticker            AAPL        AAPL        AAPL        AAPL      AAPL
+Date                                                                
+2026-05-12  294.799988  295.269989  292.559998  292.559998  45748100
+[2026-05-18T16:12:56.790+0000] {logging_mixin.py:188} INFO - <class 'pandas.DataFrame'>
+DatetimeIndex: 1 entries, 2026-05-12 to 2026-05-12
+Data columns (total 5 columns):
+ #   Column          Non-Null Count  Dtype  
+---  ------          --------------  -----  
+ 0   (Close, AAPL)   1 non-null      float64
+ 1   (High, AAPL)    1 non-null      float64
+ 2   (Low, AAPL)     1 non-null      float64
+ 3   (Open, AAPL)    1 non-null      float64
+ 4   (Volume, AAPL)  1 non-null      int64  
+dtypes: float64(4), int64(1)
+memory usage: 48.0 bytes
+[2026-05-18T16:12:56.791+0000] {logging_mixin.py:188} INFO - None
+[2026-05-18T16:12:56.792+0000] {python.py:237} INFO - Done. Returned value was: None
+[2026-05-18T16:12:56.792+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-18T16:12:56.808+0000] {taskinstance.py:1206} INFO - Marking task as SUCCESS. dag_id=yfinance_aapl_dag, task_id=task_1, run_id=scheduled__2026-05-12T00:00:00+00:00, execution_date=20260512T000000, start_date=20260518T161255, end_date=20260518T161256
+[2026-05-18T16:12:56.842+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 0
+[2026-05-18T16:12:56.863+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-18T16:12:56.865+0000] {local_task_job_runner.py:222} INFO - ::endgroup::
