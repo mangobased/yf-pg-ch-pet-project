@@ -43,25 +43,63 @@ def fetch_api_data(ticker, **context):
     conn.close()
 
 def pg_to_ch(**context):
-    current_date = context['ds']
-    print(f"Currently uploading date {current_date}")
-
-    hook = PostgresHook(postgres_conn_id="pg_conn")
-
-    # Перед загрузкой данных в клик нужно перевести их в датафрейм
-    sql = f"SELECT dt, ticker, open, high, low, close, volume FROM yfdata WHERE dt = '{current_date}'"
-    pg_df = hook.get_pandas_df(sql)
-
-    if pg_df.empty:
-        print(f"No data found in Postgres for {current_date}. Skipping task.")
-        return
-
+    start_time = context['data_interval_start'].strftime('%Y-%m-%d')
+    end_time = context['data_interval_end'].strftime('%Y-%m-%d')
+    
     ch_hook = ClickHouseHook(clickhouse_conn_id="ch_conn")
     
-    # Переводим данные обратно в кортеж
-    data = list(pg_df.itertuples(index=False, name=None))
-
-    ch_hook.execute("INSERT INTO pet_project.yfdata_ch VALUES", data)
+    drop_pg_bridge_query = "DROP TABLE IF EXISTS pet_project.pg_yfdata_bridge;"
+    
+    create_pg_bridge_query = """
+    CREATE TABLE IF NOT EXISTS pet_project.pg_yfdata_bridge 
+    (
+        dt Date,
+        ticker String,
+        open Float64,
+        high Float64,
+        low Float64,
+        close Float64,
+        volume Int64
+    )
+    ENGINE = PostgreSQL('postgres_pet_project:5432', 'airflow', 'yfdata', 'airflow', 'airflow', 'public');
+    """
+    
+    create_ch_table_query = """
+    CREATE TABLE IF NOT EXISTS pet_project.yfdata_ch 
+    (
+        dt DateTime,
+        ticker String,
+        open Float64,
+        high Float64,
+        low Float64,
+        close Float64,
+        volume Int64
+    )
+    ENGINE = MergeTree()
+    PARTITION BY toYYYYMM(dt)
+    ORDER BY (ticker, dt);
+    """
+    
+    insert_data_query = f"""
+    INSERT INTO pet_project.yfdata_ch
+    SELECT dt, ticker, open, high, low, close, volume 
+    FROM pet_project.pg_yfdata_bridge 
+    WHERE dt >= '{start_time}' AND dt < '{end_time}'
+    """
+    
+    print("Dropping old Postgres bridge if exists...")
+    ch_hook.execute(drop_pg_bridge_query)
+    
+    print("Checking/Creating Postgres bridge table...")
+    ch_hook.execute(create_pg_bridge_query)
+    
+    print("Checking/Creating ClickHouse target table...")
+    ch_hook.execute(create_ch_table_query)
+    
+    print(f"Pulling data between {start_time} and {end_time}...")
+    ch_hook.execute(insert_data_query)
+    
+    print("Successfully processed data interval!")
 
 with DAG(
     dag_id="yfinance_aapl_dag",

@@ -1,0 +1,169 @@
+[2026-05-24T07:33:14.331+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-24T07:33:14.360+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 manual__2026-05-24T07:26:51.376737+00:00 [queued]>
+[2026-05-24T07:33:14.368+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 manual__2026-05-24T07:26:51.376737+00:00 [queued]>
+[2026-05-24T07:33:14.368+0000] {taskinstance.py:2306} INFO - Starting attempt 4 of 4
+[2026-05-24T07:33:14.378+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): task_2> on 2026-05-24 07:26:51.376737+00:00
+[2026-05-24T07:33:14.389+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=543) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-24T07:33:14.390+0000] {standard_task_runner.py:64} INFO - Started process 545 to run task
+[2026-05-24T07:33:14.391+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'yfinance_aapl_dag', 'task_2', 'manual__2026-05-24T07:26:51.376737+00:00', '--job-id', '161', '--raw', '--subdir', 'DAGS_FOLDER/yf-load/dag.py', '--cfg-path', '/tmp/tmpo4l4r4ri']
+[2026-05-24T07:33:14.394+0000] {standard_task_runner.py:91} INFO - Job 161: Subtask task_2
+[2026-05-24T07:33:14.449+0000] {task_command.py:426} INFO - Running <TaskInstance: yfinance_aapl_dag.task_2 manual__2026-05-24T07:26:51.376737+00:00 [running]> on host dc10677ca105
+[2026-05-24T07:33:14.534+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='yfinance_aapl_dag' AIRFLOW_CTX_TASK_ID='task_2' AIRFLOW_CTX_EXECUTION_DATE='2026-05-24T07:26:51.376737+00:00' AIRFLOW_CTX_TRY_NUMBER='4' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-05-24T07:26:51.376737+00:00'
+[2026-05-24T07:33:14.535+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-24T07:33:14.544+0000] {logging_mixin.py:188} INFO - Dropping old Postgres bridge if exists...
+[2026-05-24T07:33:14.553+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-24T07:33:14.553+0000] {clickhouse.py:79} INFO - DROP TABLE IF EXISTS pet_project.pg_ticker;
+[2026-05-24T07:33:14.557+0000] {logging_mixin.py:188} INFO - Checking/Creating Postgres bridge table...
+[2026-05-24T07:33:14.565+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-24T07:33:14.566+0000] {clickhouse.py:79} INFO - 
+    CREATE TABLE IF NOT EXISTS pet_project.pg_ticker 
+    (
+        dt DateTime,
+        ticker String,
+        open Float64,
+        high Float64,
+        low Float64,
+        close Float64,
+        volume Int64
+    )
+    ENGINE = PostgreSQL('postgres:5432', '***', 'yfdata', '***', '***', 'public');
+    
+[2026-05-24T07:33:14.573+0000] {logging_mixin.py:188} INFO - Checking/Creating ClickHouse target table...
+[2026-05-24T07:33:14.580+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-24T07:33:14.581+0000] {clickhouse.py:79} INFO - 
+    CREATE TABLE IF NOT EXISTS pet_project.ticker 
+    (
+        dt DateTime,
+        ticker String,
+        open Float64,
+        high Float64,
+        low Float64,
+        close Float64,
+        volume Int64
+    )
+    ENGINE = MergeTree()
+    PARTITION BY toYYYYMM(dt)
+    ORDER BY (ticker, dt);
+    
+[2026-05-24T07:33:14.584+0000] {logging_mixin.py:188} INFO - Pulling data between 2026-05-23T00:00:00+00:00 and 2026-05-24T00:00:00+00:00...
+[2026-05-24T07:33:14.592+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-24T07:33:14.592+0000] {clickhouse.py:79} INFO - 
+    INSERT INTO pet_project.ticker
+    SELECT dt, ticker, open, high, low, close, volume 
+    FROM pet_project.pg_ticker 
+    WHERE dt >= '2026-05-23T00:00:00+00:00' AND dt < '2026-05-24T00:00:00+00:00'
+    
+[2026-05-24T07:33:14.602+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-24T07:33:14.603+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/yf-load/dag.py", line 102, in pg_to_ch
+    ch_hook.execute(insert_data_query)
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow_clickhouse_plugin/hooks/clickhouse.py", line 80, in execute
+    last_result = conn.execute(
+                  ^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 373, in execute
+    rv = self.process_ordinary_query(
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 571, in process_ordinary_query
+    return self.receive_result(with_column_types=with_column_types,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 204, in receive_result
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/result.py", line 50, in get_result
+    for packet in self.packet_generator:
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 220, in packet_generator
+    packet = self.receive_packet()
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 237, in receive_packet
+    raise packet.exception
+clickhouse_driver.errors.ServerException: Code: 53.
+DB::Exception: Cannot convert string '2026-05-23T00:00:00+00:00' to type DateTime: while executing function greaterOrEquals on arguments __table1.dt DateTime UInt32(size = 0), '2026-05-23T00:00:00+00:00'_String String Const(size = 0, String(size = 1)). Stack trace:
+
+0. DB::Exception::Exception(DB::Exception::MessageMasked&&, int, bool) @ 0x000000001649f66a
+1. DB::Exception::Exception(String&&, int, String, bool) @ 0x000000000f80c38e
+2. DB::Exception::Exception(PreformattedMessage&&, int) @ 0x000000000f80bc04
+3. DB::Exception::Exception<String const&, String>(int, FormatStringHelperImpl<std::type_identity<String const&>::type, std::type_identity<String>::type>, String const&, String&&) @ 0x00000000109936f6
+4. DB::(anonymous namespace)::convertFieldToTypeImpl(DB::Field const&, DB::IDataType const&, DB::IDataType const*, DB::FormatSettings const&, bool) @ 0x000000001b14bc5b
+5. DB::convertFieldToType(DB::Field const&, DB::IDataType const&, DB::IDataType const*, DB::FormatSettings const&, bool) @ 0x000000001b14870a
+6. DB::FunctionComparison<DB::GreaterOrEqualsOp, DB::NameGreaterOrEquals, false>::executeImpl(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long) const @ 0x00000000122f64bd
+7. arrow::compute::Function::DispatchBest(std::vector<arrow::TypeHolder, std::allocator<arrow::TypeHolder>>*) const @ 0x000000000f80a94a
+8. DB::FunctionToExecutableFunctionAdaptor::executeDryRunImpl(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long) const @ 0x0000000018d0cafa
+9. DB::IExecutableFunction::executeWithoutLowCardinalityColumns(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long, bool) const @ 0x0000000018d04965
+10. DB::IExecutableFunction::executeWithoutSparseColumns(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long, bool) const @ 0x0000000018d05fc7
+11. DB::IExecutableFunction::executeWithoutReplicatedColumns(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long, bool) const @ 0x0000000018d07f97
+12. DB::IExecutableFunction::execute(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long, bool) const @ 0x0000000018d073c5
+13. DB::executeActionForPartialResult(DB::ActionsDAG::Node const*, std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>>, unsigned long, bool) @ 0x000000001a09d04c
+14. DB::ActionsDAG::evaluatePartialResult(std::unordered_map<DB::ActionsDAG::Node const*, DB::ColumnWithTypeAndName, std::hash<DB::ActionsDAG::Node const*>, std::equal_to<DB::ActionsDAG::Node const*>, std::allocator<std::pair<DB::ActionsDAG::Node const* const, DB::ColumnWithTypeAndName>>>&, std::vector<DB::ActionsDAG::Node const*, std::allocator<DB::ActionsDAG::Node const*>> const&, unsigned long, DB::PartialEvaluationParameters) @ 0x000000001a09bc7e
+15. DB::ActionsDAG::updateHeader(DB::Block const&) const @ 0x000000001a09a0f1
+16. DB::FilterTransform::transformHeader(DB::Block const&, DB::ActionsDAG const*, String const&, bool) @ 0x000000001cdb2233
+17. DB::FilterStep::FilterStep(std::shared_ptr<DB::Block const> const&, DB::ActionsDAG, String, bool) @ 0x000000001cfd3d2a
+18. std::unique_ptr<DB::FilterStep, std::default_delete<DB::FilterStep>> std::make_unique[abi:fqe220101]<DB::FilterStep, std::shared_ptr<DB::Block const> const&, DB::ActionsDAG, String&, bool&, 0>(std::shared_ptr<DB::Block const> const&, DB::ActionsDAG&&, String&, bool&) @ 0x000000001a41cd1e
+19. DB::Planner::buildPlanForQueryNode() @ 0x000000001a404941
+20. DB::Planner::buildQueryPlanIfNeeded() @ 0x000000001a3fe84a
+21. DB::InterpreterSelectQueryAnalyzer::buildQueryPipeline() @ 0x000000001ad25566
+22. DB::InterpreterInsertQuery::execute() @ 0x000000001acd41cb
+23. DB::executeQueryImpl(char const*, char const*, std::shared_ptr<DB::Context>, DB::QueryFlags, DB::QueryProcessingStage::Enum, std::unique_ptr<DB::ReadBuffer, std::default_delete<DB::ReadBuffer>>&, boost::intrusive_ptr<DB::IAST>&, std::shared_ptr<DB::ImplicitTransactionControlExecutor>, std::function<void ()>, DB::QueryResultDetails&) @ 0x000000001b18f5d5
+24. DB::executeQuery(String const&, std::shared_ptr<DB::Context>, DB::QueryFlags, DB::QueryProcessingStage::Enum) @ 0x000000001b1897c1
+25. DB::TCPHandler::runImpl() @ 0x000000001c962e9d
+26. DB::TCPHandler::run() @ 0x000000001c987de4
+27. Poco::Net::TCPServerConnection::start() @ 0x00000000221a0f87
+28. Poco::Net::TCPServerDispatcher::run() @ 0x00000000221a1482
+29. Poco::PooledThread::run() @ 0x0000000022162e7b
+30. Poco::ThreadImpl::runnableEntry(void*) @ 0x000000002216138f
+31. ? @ 0x0000000000094ac3
+
+[2026-05-24T07:33:14.615+0000] {taskinstance.py:1206} INFO - Marking task as FAILED. dag_id=yfinance_aapl_dag, task_id=task_2, run_id=manual__2026-05-24T07:26:51.376737+00:00, execution_date=20260524T072651, start_date=20260524T073314, end_date=20260524T073314
+[2026-05-24T07:33:14.626+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 161 for task task_2 (Code: 53.
+DB::Exception: Cannot convert string '2026-05-23T00:00:00+00:00' to type DateTime: while executing function greaterOrEquals on arguments __table1.dt DateTime UInt32(size = 0), '2026-05-23T00:00:00+00:00'_String String Const(size = 0, String(size = 1)). Stack trace:
+
+0. DB::Exception::Exception(DB::Exception::MessageMasked&&, int, bool) @ 0x000000001649f66a
+1. DB::Exception::Exception(String&&, int, String, bool) @ 0x000000000f80c38e
+2. DB::Exception::Exception(PreformattedMessage&&, int) @ 0x000000000f80bc04
+3. DB::Exception::Exception<String const&, String>(int, FormatStringHelperImpl<std::type_identity<String const&>::type, std::type_identity<String>::type>, String const&, String&&) @ 0x00000000109936f6
+4. DB::(anonymous namespace)::convertFieldToTypeImpl(DB::Field const&, DB::IDataType const&, DB::IDataType const*, DB::FormatSettings const&, bool) @ 0x000000001b14bc5b
+5. DB::convertFieldToType(DB::Field const&, DB::IDataType const&, DB::IDataType const*, DB::FormatSettings const&, bool) @ 0x000000001b14870a
+6. DB::FunctionComparison<DB::GreaterOrEqualsOp, DB::NameGreaterOrEquals, false>::executeImpl(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long) const @ 0x00000000122f64bd
+7. arrow::compute::Function::DispatchBest(std::vector<arrow::TypeHolder, std::allocator<arrow::TypeHolder>>*) const @ 0x000000000f80a94a
+8. DB::FunctionToExecutableFunctionAdaptor::executeDryRunImpl(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long) const @ 0x0000000018d0cafa
+9. DB::IExecutableFunction::executeWithoutLowCardinalityColumns(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long, bool) const @ 0x0000000018d04965
+10. DB::IExecutableFunction::executeWithoutSparseColumns(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long, bool) const @ 0x0000000018d05fc7
+11. DB::IExecutableFunction::executeWithoutReplicatedColumns(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long, bool) const @ 0x0000000018d07f97
+12. DB::IExecutableFunction::execute(std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>> const&, std::shared_ptr<DB::IDataType const> const&, unsigned long, bool) const @ 0x0000000018d073c5
+13. DB::executeActionForPartialResult(DB::ActionsDAG::Node const*, std::vector<DB::ColumnWithTypeAndName, AllocatorWithMemoryTracking<DB::ColumnWithTypeAndName>>, unsigned long, bool) @ 0x000000001a09d04c
+14. DB::ActionsDAG::evaluatePartialResult(std::unordered_map<DB::ActionsDAG::Node const*, DB::ColumnWithTypeAndName, std::hash<DB::ActionsDAG::Node const*>, std::equal_to<DB::ActionsDAG::Node const*>, std::allocator<std::pair<DB::ActionsDAG::Node const* const, DB::ColumnWithTypeAndName>>>&, std::vector<DB::ActionsDAG::Node const*, std::allocator<DB::ActionsDAG::Node const*>> const&, unsigned long, DB::PartialEvaluationParameters) @ 0x000000001a09bc7e
+15. DB::ActionsDAG::updateHeader(DB::Block const&) const @ 0x000000001a09a0f1
+16. DB::FilterTransform::transformHeader(DB::Block const&, DB::ActionsDAG const*, String const&, bool) @ 0x000000001cdb2233
+17. DB::FilterStep::FilterStep(std::shared_ptr<DB::Block const> const&, DB::ActionsDAG, String, bool) @ 0x000000001cfd3d2a
+18. std::unique_ptr<DB::FilterStep, std::default_delete<DB::FilterStep>> std::make_unique[abi:fqe220101]<DB::FilterStep, std::shared_ptr<DB::Block const> const&, DB::ActionsDAG, String&, bool&, 0>(std::shared_ptr<DB::Block const> const&, DB::ActionsDAG&&, String&, bool&) @ 0x000000001a41cd1e
+19. DB::Planner::buildPlanForQueryNode() @ 0x000000001a404941
+20. DB::Planner::buildQueryPlanIfNeeded() @ 0x000000001a3fe84a
+21. DB::InterpreterSelectQueryAnalyzer::buildQueryPipeline() @ 0x000000001ad25566
+22. DB::InterpreterInsertQuery::execute() @ 0x000000001acd41cb
+23. DB::executeQueryImpl(char const*, char const*, std::shared_ptr<DB::Context>, DB::QueryFlags, DB::QueryProcessingStage::Enum, std::unique_ptr<DB::ReadBuffer, std::default_delete<DB::ReadBuffer>>&, boost::intrusive_ptr<DB::IAST>&, std::shared_ptr<DB::ImplicitTransactionControlExecutor>, std::function<void ()>, DB::QueryResultDetails&) @ 0x000000001b18f5d5
+24. DB::executeQuery(String const&, std::shared_ptr<DB::Context>, DB::QueryFlags, DB::QueryProcessingStage::Enum) @ 0x000000001b1897c1
+25. DB::TCPHandler::runImpl() @ 0x000000001c962e9d
+26. DB::TCPHandler::run() @ 0x000000001c987de4
+27. Poco::Net::TCPServerConnection::start() @ 0x00000000221a0f87
+28. Poco::Net::TCPServerDispatcher::run() @ 0x00000000221a1482
+29. Poco::PooledThread::run() @ 0x0000000022162e7b
+30. Poco::ThreadImpl::runnableEntry(void*) @ 0x000000002216138f
+31. ? @ 0x0000000000094ac3
+; 545)
+[2026-05-24T07:33:14.643+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 1
+[2026-05-24T07:33:14.658+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

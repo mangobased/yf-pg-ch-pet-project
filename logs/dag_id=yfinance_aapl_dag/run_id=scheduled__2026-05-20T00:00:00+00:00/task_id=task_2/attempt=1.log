@@ -1,0 +1,145 @@
+[2026-05-24T07:22:48.894+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-24T07:22:48.920+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 scheduled__2026-05-20T00:00:00+00:00 [queued]>
+[2026-05-24T07:22:48.931+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 scheduled__2026-05-20T00:00:00+00:00 [queued]>
+[2026-05-24T07:22:48.931+0000] {taskinstance.py:2306} INFO - Starting attempt 1 of 1
+[2026-05-24T07:22:48.943+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): task_2> on 2026-05-20 00:00:00+00:00
+[2026-05-24T07:22:48.956+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=205) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-24T07:22:48.957+0000] {standard_task_runner.py:64} INFO - Started process 207 to run task
+[2026-05-24T07:22:48.956+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'yfinance_aapl_dag', 'task_2', 'scheduled__2026-05-20T00:00:00+00:00', '--job-id', '145', '--raw', '--subdir', 'DAGS_FOLDER/yf-load/dag.py', '--cfg-path', '/tmp/tmpgimgacg8']
+[2026-05-24T07:22:48.958+0000] {standard_task_runner.py:91} INFO - Job 145: Subtask task_2
+[2026-05-24T07:22:49.005+0000] {task_command.py:426} INFO - Running <TaskInstance: yfinance_aapl_dag.task_2 scheduled__2026-05-20T00:00:00+00:00 [running]> on host dc10677ca105
+[2026-05-24T07:22:49.082+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='yfinance_aapl_dag' AIRFLOW_CTX_TASK_ID='task_2' AIRFLOW_CTX_EXECUTION_DATE='2026-05-20T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-05-20T00:00:00+00:00'
+[2026-05-24T07:22:49.083+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-24T07:22:49.093+0000] {logging_mixin.py:188} INFO - Checking/Creating Postgres bridge table...
+[2026-05-24T07:22:49.101+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-24T07:22:49.102+0000] {clickhouse.py:79} INFO - 
+    CREATE TABLE IF NOT EXISTS pet_project.pg_ticker 
+    (
+        dt DateTime,
+        ticker String,
+        open Float64,
+        high Float64,
+        low Float64,
+        close Float64,
+        volume Int64
+    )
+    ENGINE = PostgreSQL('postgres:5432', '***', 'yfdata', '***', '***');
+    
+[2026-05-24T07:22:49.106+0000] {logging_mixin.py:188} INFO - Checking/Creating ClickHouse target table...
+[2026-05-24T07:22:49.112+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-24T07:22:49.113+0000] {clickhouse.py:79} INFO - 
+    CREATE TABLE IF NOT EXISTS pet_project.ticker 
+    (
+        dt DateTime,
+        ticker String,
+        open Float64,
+        high Float64,
+        low Float64,
+        close Float64,
+        volume Int64
+    )
+    ENGINE = MergeTree()
+    PARTITION BY toYYYYMM(dt)
+    ORDER BY (ticker, dt);
+    
+[2026-05-24T07:22:49.116+0000] {logging_mixin.py:188} INFO - Pulling data for 2026-05-20...
+[2026-05-24T07:22:49.121+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-24T07:22:49.121+0000] {clickhouse.py:79} INFO - 
+    INSERT INTO pet_project.ticker
+    SELECT dt, ticker, open, high, low, close, volume 
+    FROM pet_project.pg_ticker 
+    WHERE toDate(dt) = '2026-05-20'
+    
+[2026-05-24T07:22:49.135+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-24T07:22:49.136+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/yf-load/dag.py", line 95, in pg_to_ch
+    ch_hook.execute(insert_data_query)
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow_clickhouse_plugin/hooks/clickhouse.py", line 80, in execute
+    last_result = conn.execute(
+                  ^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 373, in execute
+    rv = self.process_ordinary_query(
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 571, in process_ordinary_query
+    return self.receive_result(with_column_types=with_column_types,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 204, in receive_result
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/result.py", line 50, in get_result
+    for packet in self.packet_generator:
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 220, in packet_generator
+    packet = self.receive_packet()
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 237, in receive_packet
+    raise packet.exception
+clickhouse_driver.errors.ServerException: Code: 1001.
+DB::Exception: pqxx::undefined_table: ERROR:  relation "yfdata" does not exist
+LINE 1: ...r", "open", "high", "low", "close", "volume" FROM "yfdata") ...
+                                                             ^
+. Stack trace:
+
+0. pqxx::sql_error::sql_error(String const&, String, char const*) @ 0x0000000021240c61
+1. pqxx::undefined_table::undefined_table(String const&, String const&, char const*) @ 0x000000002124340d
+2. pqxx::result::throw_sql_error(String const&, String const&) const @ 0x0000000021242762
+3. pqxx::result::check_status(std::basic_string_view<char, std::char_traits<char>>) const @ 0x0000000021243a80
+4. pqxx::connection::make_result(pg_result*, std::shared_ptr<String> const&, std::basic_string_view<char, std::char_traits<char>>) @ 0x000000002123ca32
+5. pqxx::connection::exec(std::basic_string_view<char, std::char_traits<char>>, std::basic_string_view<char, std::char_traits<char>>) @ 0x000000002123d21f
+6. pqxx::transaction_base::exec(std::basic_string_view<char, std::char_traits<char>>, std::basic_string_view<char, std::char_traits<char>>) @ 0x000000002124dfe4
+7. pqxx::stream_from::stream_from(pqxx::transaction_base&, pqxx::from_query_t, std::basic_string_view<char, std::char_traits<char>>) @ 0x000000002124964d
+8. DB::PostgreSQLSource<pqxx::transaction<(pqxx::isolation_level)0, (pqxx::write_policy)0>>::prepare() @ 0x000000000f741cca
+9. DB::ExecutingGraph::updateNode(DB::ExecutingGraph::Node*, std::queue<DB::ExecutingGraph::Node*, boost::container::devector<DB::ExecutingGraph::Node*, AllocatorWithMemoryTracking<DB::ExecutingGraph::Node*>, void>>&, std::queue<DB::ExecutingGraph::Node*, boost::container::devector<DB::ExecutingGraph::Node*, AllocatorWithMemoryTracking<DB::ExecutingGraph::Node*>, void>>&) @ 0x000000001caac204
+10. DB::PipelineExecutor::executeStepImpl(unsigned long, DB::IAcquiredSlot*, std::atomic<bool>*) @ 0x000000001caa6ba3
+11. void std::__function::__policy_func<void ()>::__call_func[abi:fqe220101]<DB::PipelineExecutor::spawnThreads(std::shared_ptr<DB::IAcquiredSlot>)::$_0>(std::__function::__policy_storage const*) @ 0x000000001caaa683
+12. ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool::worker() @ 0x000000001666eea9
+13. void std::__function::__policy_func<void ()>::__call_func[abi:fqe220101]<ThreadFromGlobalPoolImpl<false, true>::ThreadFromGlobalPoolImpl<void (ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool::*)(), ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool*>(void (ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool::*&&)(), ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool*&&)::'lambda'()>(std::__function::__policy_storage const*) @ 0x000000001667635d
+14. ThreadPoolImpl<std::thread>::ThreadFromThreadPool::worker() @ 0x000000001666c280
+15. void* std::__thread_proxy[abi:fqe220101]<std::tuple<std::unique_ptr<std::__thread_struct, std::default_delete<std::__thread_struct>>, void (ThreadPoolImpl<std::thread>::ThreadFromThreadPool::*)(), ThreadPoolImpl<std::thread>::ThreadFromThreadPool*>>(void*) @ 0x0000000016673a1a
+16. ? @ 0x0000000000094ac3
+17. clone @ 0x0000000000125a84
+
+[2026-05-24T07:22:49.146+0000] {taskinstance.py:1206} INFO - Marking task as FAILED. dag_id=yfinance_aapl_dag, task_id=task_2, run_id=scheduled__2026-05-20T00:00:00+00:00, execution_date=20260520T000000, start_date=20260524T072248, end_date=20260524T072249
+[2026-05-24T07:22:49.158+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 145 for task task_2 (Code: 1001.
+DB::Exception: pqxx::undefined_table: ERROR:  relation "yfdata" does not exist
+LINE 1: ...r", "open", "high", "low", "close", "volume" FROM "yfdata") ...
+                                                             ^
+. Stack trace:
+
+0. pqxx::sql_error::sql_error(String const&, String, char const*) @ 0x0000000021240c61
+1. pqxx::undefined_table::undefined_table(String const&, String const&, char const*) @ 0x000000002124340d
+2. pqxx::result::throw_sql_error(String const&, String const&) const @ 0x0000000021242762
+3. pqxx::result::check_status(std::basic_string_view<char, std::char_traits<char>>) const @ 0x0000000021243a80
+4. pqxx::connection::make_result(pg_result*, std::shared_ptr<String> const&, std::basic_string_view<char, std::char_traits<char>>) @ 0x000000002123ca32
+5. pqxx::connection::exec(std::basic_string_view<char, std::char_traits<char>>, std::basic_string_view<char, std::char_traits<char>>) @ 0x000000002123d21f
+6. pqxx::transaction_base::exec(std::basic_string_view<char, std::char_traits<char>>, std::basic_string_view<char, std::char_traits<char>>) @ 0x000000002124dfe4
+7. pqxx::stream_from::stream_from(pqxx::transaction_base&, pqxx::from_query_t, std::basic_string_view<char, std::char_traits<char>>) @ 0x000000002124964d
+8. DB::PostgreSQLSource<pqxx::transaction<(pqxx::isolation_level)0, (pqxx::write_policy)0>>::prepare() @ 0x000000000f741cca
+9. DB::ExecutingGraph::updateNode(DB::ExecutingGraph::Node*, std::queue<DB::ExecutingGraph::Node*, boost::container::devector<DB::ExecutingGraph::Node*, AllocatorWithMemoryTracking<DB::ExecutingGraph::Node*>, void>>&, std::queue<DB::ExecutingGraph::Node*, boost::container::devector<DB::ExecutingGraph::Node*, AllocatorWithMemoryTracking<DB::ExecutingGraph::Node*>, void>>&) @ 0x000000001caac204
+10. DB::PipelineExecutor::executeStepImpl(unsigned long, DB::IAcquiredSlot*, std::atomic<bool>*) @ 0x000000001caa6ba3
+11. void std::__function::__policy_func<void ()>::__call_func[abi:fqe220101]<DB::PipelineExecutor::spawnThreads(std::shared_ptr<DB::IAcquiredSlot>)::$_0>(std::__function::__policy_storage const*) @ 0x000000001caaa683
+12. ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool::worker() @ 0x000000001666eea9
+13. void std::__function::__policy_func<void ()>::__call_func[abi:fqe220101]<ThreadFromGlobalPoolImpl<false, true>::ThreadFromGlobalPoolImpl<void (ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool::*)(), ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool*>(void (ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool::*&&)(), ThreadPoolImpl<ThreadFromGlobalPoolImpl<false, true>>::ThreadFromThreadPool*&&)::'lambda'()>(std::__function::__policy_storage const*) @ 0x000000001667635d
+14. ThreadPoolImpl<std::thread>::ThreadFromThreadPool::worker() @ 0x000000001666c280
+15. void* std::__thread_proxy[abi:fqe220101]<std::tuple<std::unique_ptr<std::__thread_struct, std::default_delete<std::__thread_struct>>, void (ThreadPoolImpl<std::thread>::ThreadFromThreadPool::*)(), ThreadPoolImpl<std::thread>::ThreadFromThreadPool*>>(void*) @ 0x0000000016673a1a
+16. ? @ 0x0000000000094ac3
+17. clone @ 0x0000000000125a84
+; 207)
+[2026-05-24T07:22:49.210+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 1
+[2026-05-24T07:22:49.239+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-24T07:22:49.241+0000] {local_task_job_runner.py:222} INFO - ::endgroup::

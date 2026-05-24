@@ -1,0 +1,148 @@
+[2026-05-24T07:42:15.873+0000] {local_task_job_runner.py:120} INFO - ::group::Pre task execution logs
+[2026-05-24T07:42:15.900+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 manual__2026-05-24T07:26:51.376737+00:00 [queued]>
+[2026-05-24T07:42:15.908+0000] {taskinstance.py:2076} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: yfinance_aapl_dag.task_2 manual__2026-05-24T07:26:51.376737+00:00 [queued]>
+[2026-05-24T07:42:15.908+0000] {taskinstance.py:2306} INFO - Starting attempt 9 of 9
+[2026-05-24T07:42:15.918+0000] {taskinstance.py:2330} INFO - Executing <Task(PythonOperator): task_2> on 2026-05-24 07:26:51.376737+00:00
+[2026-05-24T07:42:15.929+0000] {logging_mixin.py:188} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:62 DeprecationWarning: This process (pid=793) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-05-24T07:42:15.930+0000] {standard_task_runner.py:64} INFO - Started process 795 to run task
+[2026-05-24T07:42:15.930+0000] {standard_task_runner.py:90} INFO - Running: ['***', 'tasks', 'run', 'yfinance_aapl_dag', 'task_2', 'manual__2026-05-24T07:26:51.376737+00:00', '--job-id', '166', '--raw', '--subdir', 'DAGS_FOLDER/yf-load/dag.py', '--cfg-path', '/tmp/tmp8ikg3sg2']
+[2026-05-24T07:42:15.933+0000] {standard_task_runner.py:91} INFO - Job 166: Subtask task_2
+[2026-05-24T07:42:16.002+0000] {task_command.py:426} INFO - Running <TaskInstance: yfinance_aapl_dag.task_2 manual__2026-05-24T07:26:51.376737+00:00 [running]> on host dc10677ca105
+[2026-05-24T07:42:16.096+0000] {taskinstance.py:2648} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='yfinance_aapl_dag' AIRFLOW_CTX_TASK_ID='task_2' AIRFLOW_CTX_EXECUTION_DATE='2026-05-24T07:26:51.376737+00:00' AIRFLOW_CTX_TRY_NUMBER='9' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-05-24T07:26:51.376737+00:00'
+[2026-05-24T07:42:16.097+0000] {taskinstance.py:430} INFO - ::endgroup::
+[2026-05-24T07:42:16.106+0000] {logging_mixin.py:188} INFO - Checking/Creating ClickHouse target table...
+[2026-05-24T07:42:16.114+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-24T07:42:16.115+0000] {clickhouse.py:79} INFO - 
+    CREATE TABLE IF NOT EXISTS pet_project.yfdata_ch 
+    (
+        dt DateTime,
+        ticker String,
+        open Float64,
+        high Float64,
+        low Float64,
+        close Float64,
+        volume Int64
+    )
+    ENGINE = MergeTree()
+    PARTITION BY toYYYYMM(dt)
+    ORDER BY (ticker, dt);
+    
+[2026-05-24T07:42:16.119+0000] {logging_mixin.py:188} INFO - Pulling data directly from Postgres between 2026-05-23 00:00:00 and 2026-05-24 00:00:00...
+[2026-05-24T07:42:16.125+0000] {base.py:84} INFO - Using connection ID 'ch_conn' for task execution.
+[2026-05-24T07:42:16.126+0000] {clickhouse.py:79} INFO - 
+    INSERT INTO pet_project.yfdata_ch
+    SELECT dt, ticker, open, high, low, close, volume 
+    FROM postgresql('postgres:5432', '***', 'yfdata', '***', '***', 'public')
+    WHERE dt >= '2026-05-23 00:00:00' AND dt < '2026-05-24 00:00:00'
+    
+[2026-05-24T07:42:16.138+0000] {taskinstance.py:441} INFO - ::group::Post task execution logs
+[2026-05-24T07:42:16.139+0000] {taskinstance.py:2905} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 465, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 432, in _execute_callable
+    return execute_callable(context=context, **execute_callable_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 401, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 235, in execute
+    return_value = self.execute_callable()
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/python.py", line 252, in execute_callable
+    return self.python_callable(*self.op_args, **self.op_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/airflow/dags/yf-load/dag.py", line 82, in pg_to_ch
+    ch_hook.execute(insert_data_query)
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow_clickhouse_plugin/hooks/clickhouse.py", line 80, in execute
+    last_result = conn.execute(
+                  ^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 373, in execute
+    rv = self.process_ordinary_query(
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 571, in process_ordinary_query
+    return self.receive_result(with_column_types=with_column_types,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 204, in receive_result
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/result.py", line 50, in get_result
+    for packet in self.packet_generator:
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 220, in packet_generator
+    packet = self.receive_packet()
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/clickhouse_driver/client.py", line 237, in receive_packet
+    raise packet.exception
+clickhouse_driver.errors.ServerException: Code: 60.
+DB::Exception: PostgreSQL table "public"."yfdata" does not exist. Stack trace:
+
+0. DB::Exception::Exception(DB::Exception::MessageMasked&&, int, bool) @ 0x000000001649f66a
+1. DB::Exception::Exception(String&&, int, String, bool) @ 0x000000000f80c38e
+2. DB::Exception::Exception(PreformattedMessage&&, int) @ 0x000000000f80bc04
+3. DB::Exception::Exception<String&>(int, FormatStringHelperImpl<std::type_identity<String&>::type>, String&) @ 0x000000000f8132b6
+4. DB::PostgreSQLTableStructure DB::fetchPostgreSQLTableStructure<pqxx::transaction<(pqxx::isolation_level)0, (pqxx::write_policy)0>>(pqxx::transaction<(pqxx::isolation_level)0, (pqxx::write_policy)0>&, String const&, String const&, bool, bool, bool, std::vector<String, std::allocator<String>> const&) @ 0x0000000019e95da9
+5. DB::fetchPostgreSQLTableStructure(pqxx::connection&, String const&, String const&, bool) @ 0x0000000019ea9273
+6. DB::StoragePostgreSQL::getTableStructureFromData(std::shared_ptr<postgres::PoolWithFailover> const&, String const&, String const&, std::shared_ptr<DB::Context const> const&) @ 0x000000001bac424a
+7. DB::StoragePostgreSQL::StoragePostgreSQL(DB::StorageID const&, std::shared_ptr<postgres::PoolWithFailover>, String const&, DB::ColumnsDescription const&, DB::ConstraintsDescription const&, String const&, std::shared_ptr<DB::Context const>, String const&, String const&) @ 0x000000001bac3749
+8. DB::(anonymous namespace)::TableFunctionPostgreSQL::executeImpl(boost::intrusive_ptr<DB::IAST> const&, std::shared_ptr<DB::Context const>, String const&, DB::ColumnsDescription, bool) const (.3bc787d845b295ae09d205ff72104d63) @ 0x00000000183f8b3a
+9. DB::ITableFunction::execute(boost::intrusive_ptr<DB::IAST> const&, std::shared_ptr<DB::Context const>, String const&, DB::ColumnsDescription, bool, bool) const @ 0x0000000018ff3ac6
+10. DB::Context::executeTableFunction(boost::intrusive_ptr<DB::IAST> const&, std::shared_ptr<DB::ITableFunction> const&, std::shared_ptr<DB::Context const> const&) @ 0x000000001a99a53e
+11. DB::QueryAnalyzer::resolveTableFunction(std::shared_ptr<DB::IQueryTreeNode>&, DB::IdentifierResolveScope&, DB::QueryExpressionsAliasVisitor&, bool) @ 0x000000001a13e1ca
+12. DB::QueryAnalyzer::resolveQueryJoinTreeNode(std::shared_ptr<DB::IQueryTreeNode>&, DB::IdentifierResolveScope&, DB::QueryExpressionsAliasVisitor&) @ 0x000000001a1645ce
+13. DB::QueryAnalyzer::resolveQuery(std::shared_ptr<DB::IQueryTreeNode> const&, DB::IdentifierResolveScope&) @ 0x000000001a12f28a
+14. DB::QueryAnalyzer::resolve(std::shared_ptr<DB::IQueryTreeNode>&, std::shared_ptr<DB::IQueryTreeNode> const&, std::shared_ptr<DB::Context const>) @ 0x000000001a12ca17
+15. DB::QueryAnalysisPass::run(std::shared_ptr<DB::IQueryTreeNode>&, std::shared_ptr<DB::Context const>) @ 0x000000001a12befa
+16. DB::QueryTreePassManager::run(std::shared_ptr<DB::IQueryTreeNode>&) @ 0x000000001a18bfc1
+17. DB::buildQueryTreeAndRunPasses(boost::intrusive_ptr<DB::IAST> const&, DB::SelectQueryOptions const&, std::shared_ptr<DB::Context const> const&, std::shared_ptr<DB::IStorage> const&) @ 0x000000001ad24164
+18. DB::InterpreterSelectQueryAnalyzer::InterpreterSelectQueryAnalyzer(boost::intrusive_ptr<DB::IAST> const&, std::shared_ptr<DB::Context const> const&, DB::SelectQueryOptions const&, std::vector<String, std::allocator<String>> const&, DB::ActionsDAG const*) @ 0x000000001ad21d4c
+19. DB::InterpreterInsertQuery::execute() @ 0x000000001acd3efc
+20. DB::executeQueryImpl(char const*, char const*, std::shared_ptr<DB::Context>, DB::QueryFlags, DB::QueryProcessingStage::Enum, std::unique_ptr<DB::ReadBuffer, std::default_delete<DB::ReadBuffer>>&, boost::intrusive_ptr<DB::IAST>&, std::shared_ptr<DB::ImplicitTransactionControlExecutor>, std::function<void ()>, DB::QueryResultDetails&) @ 0x000000001b18f5d5
+21. DB::executeQuery(String const&, std::shared_ptr<DB::Context>, DB::QueryFlags, DB::QueryProcessingStage::Enum) @ 0x000000001b1897c1
+22. DB::TCPHandler::runImpl() @ 0x000000001c962e9d
+23. DB::TCPHandler::run() @ 0x000000001c987de4
+24. Poco::Net::TCPServerConnection::start() @ 0x00000000221a0f87
+25. Poco::Net::TCPServerDispatcher::run() @ 0x00000000221a1482
+26. Poco::PooledThread::run() @ 0x0000000022162e7b
+27. Poco::ThreadImpl::runnableEntry(void*) @ 0x000000002216138f
+28. ? @ 0x0000000000094ac3
+29. clone @ 0x0000000000125a84
+
+[2026-05-24T07:42:16.147+0000] {taskinstance.py:1206} INFO - Marking task as FAILED. dag_id=yfinance_aapl_dag, task_id=task_2, run_id=manual__2026-05-24T07:26:51.376737+00:00, execution_date=20260524T072651, start_date=20260524T074215, end_date=20260524T074216
+[2026-05-24T07:42:16.155+0000] {standard_task_runner.py:110} ERROR - Failed to execute job 166 for task task_2 (Code: 60.
+DB::Exception: PostgreSQL table "public"."yfdata" does not exist. Stack trace:
+
+0. DB::Exception::Exception(DB::Exception::MessageMasked&&, int, bool) @ 0x000000001649f66a
+1. DB::Exception::Exception(String&&, int, String, bool) @ 0x000000000f80c38e
+2. DB::Exception::Exception(PreformattedMessage&&, int) @ 0x000000000f80bc04
+3. DB::Exception::Exception<String&>(int, FormatStringHelperImpl<std::type_identity<String&>::type>, String&) @ 0x000000000f8132b6
+4. DB::PostgreSQLTableStructure DB::fetchPostgreSQLTableStructure<pqxx::transaction<(pqxx::isolation_level)0, (pqxx::write_policy)0>>(pqxx::transaction<(pqxx::isolation_level)0, (pqxx::write_policy)0>&, String const&, String const&, bool, bool, bool, std::vector<String, std::allocator<String>> const&) @ 0x0000000019e95da9
+5. DB::fetchPostgreSQLTableStructure(pqxx::connection&, String const&, String const&, bool) @ 0x0000000019ea9273
+6. DB::StoragePostgreSQL::getTableStructureFromData(std::shared_ptr<postgres::PoolWithFailover> const&, String const&, String const&, std::shared_ptr<DB::Context const> const&) @ 0x000000001bac424a
+7. DB::StoragePostgreSQL::StoragePostgreSQL(DB::StorageID const&, std::shared_ptr<postgres::PoolWithFailover>, String const&, DB::ColumnsDescription const&, DB::ConstraintsDescription const&, String const&, std::shared_ptr<DB::Context const>, String const&, String const&) @ 0x000000001bac3749
+8. DB::(anonymous namespace)::TableFunctionPostgreSQL::executeImpl(boost::intrusive_ptr<DB::IAST> const&, std::shared_ptr<DB::Context const>, String const&, DB::ColumnsDescription, bool) const (.3bc787d845b295ae09d205ff72104d63) @ 0x00000000183f8b3a
+9. DB::ITableFunction::execute(boost::intrusive_ptr<DB::IAST> const&, std::shared_ptr<DB::Context const>, String const&, DB::ColumnsDescription, bool, bool) const @ 0x0000000018ff3ac6
+10. DB::Context::executeTableFunction(boost::intrusive_ptr<DB::IAST> const&, std::shared_ptr<DB::ITableFunction> const&, std::shared_ptr<DB::Context const> const&) @ 0x000000001a99a53e
+11. DB::QueryAnalyzer::resolveTableFunction(std::shared_ptr<DB::IQueryTreeNode>&, DB::IdentifierResolveScope&, DB::QueryExpressionsAliasVisitor&, bool) @ 0x000000001a13e1ca
+12. DB::QueryAnalyzer::resolveQueryJoinTreeNode(std::shared_ptr<DB::IQueryTreeNode>&, DB::IdentifierResolveScope&, DB::QueryExpressionsAliasVisitor&) @ 0x000000001a1645ce
+13. DB::QueryAnalyzer::resolveQuery(std::shared_ptr<DB::IQueryTreeNode> const&, DB::IdentifierResolveScope&) @ 0x000000001a12f28a
+14. DB::QueryAnalyzer::resolve(std::shared_ptr<DB::IQueryTreeNode>&, std::shared_ptr<DB::IQueryTreeNode> const&, std::shared_ptr<DB::Context const>) @ 0x000000001a12ca17
+15. DB::QueryAnalysisPass::run(std::shared_ptr<DB::IQueryTreeNode>&, std::shared_ptr<DB::Context const>) @ 0x000000001a12befa
+16. DB::QueryTreePassManager::run(std::shared_ptr<DB::IQueryTreeNode>&) @ 0x000000001a18bfc1
+17. DB::buildQueryTreeAndRunPasses(boost::intrusive_ptr<DB::IAST> const&, DB::SelectQueryOptions const&, std::shared_ptr<DB::Context const> const&, std::shared_ptr<DB::IStorage> const&) @ 0x000000001ad24164
+18. DB::InterpreterSelectQueryAnalyzer::InterpreterSelectQueryAnalyzer(boost::intrusive_ptr<DB::IAST> const&, std::shared_ptr<DB::Context const> const&, DB::SelectQueryOptions const&, std::vector<String, std::allocator<String>> const&, DB::ActionsDAG const*) @ 0x000000001ad21d4c
+19. DB::InterpreterInsertQuery::execute() @ 0x000000001acd3efc
+20. DB::executeQueryImpl(char const*, char const*, std::shared_ptr<DB::Context>, DB::QueryFlags, DB::QueryProcessingStage::Enum, std::unique_ptr<DB::ReadBuffer, std::default_delete<DB::ReadBuffer>>&, boost::intrusive_ptr<DB::IAST>&, std::shared_ptr<DB::ImplicitTransactionControlExecutor>, std::function<void ()>, DB::QueryResultDetails&) @ 0x000000001b18f5d5
+21. DB::executeQuery(String const&, std::shared_ptr<DB::Context>, DB::QueryFlags, DB::QueryProcessingStage::Enum) @ 0x000000001b1897c1
+22. DB::TCPHandler::runImpl() @ 0x000000001c962e9d
+23. DB::TCPHandler::run() @ 0x000000001c987de4
+24. Poco::Net::TCPServerConnection::start() @ 0x00000000221a0f87
+25. Poco::Net::TCPServerDispatcher::run() @ 0x00000000221a1482
+26. Poco::PooledThread::run() @ 0x0000000022162e7b
+27. Poco::ThreadImpl::runnableEntry(void*) @ 0x000000002216138f
+28. ? @ 0x0000000000094ac3
+29. clone @ 0x0000000000125a84
+; 795)
+[2026-05-24T07:42:16.183+0000] {local_task_job_runner.py:243} INFO - Task exited with return code 1
+[2026-05-24T07:42:16.196+0000] {taskinstance.py:3503} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-05-24T07:42:16.198+0000] {local_task_job_runner.py:222} INFO - ::endgroup::
