@@ -21,6 +21,6 @@ def write_to_pg(list_of_rows, table_name, conn_id = "pg_conn"):
     conn.close()
 
 def execute_ch_query(query, conn_id="ch_conn"):
-    """Универсальная утилита для выполнения ЛЮБОГО запроса в ClickHouse."""
+    """Универсальная утилита для выполнения запроса в ClickHouse."""
     ch_hook = ClickHouseHook(clickhouse_conn_id=conn_id)
     ch_hook.execute(query)
